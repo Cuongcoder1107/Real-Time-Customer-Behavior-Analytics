@@ -1,0 +1,307 @@
+{
+  "rules": [
+    {
+      "id": "rule_cart_abandon_30",
+      "name": "Cart Abandonment - 30% Discount",
+      "enabled": true,
+      "trigger": "cart_abandoned",
+      "conditions": {
+        "cart_count_min": 1,
+        "idle_seconds": 1800,
+        "segments": ["active", "at_risk"]
+      },
+      "actions": [
+        {
+          "type": "apply_discount",
+          "discount_percent": 30,
+          "max_uses": 500,
+          "valid_days": 3
+        },
+        {
+          "type": "send_email",
+          "template": "cart_reminder_30",
+          "subject": "💰 Giảm 30% cho đơn hàng của bạn!",
+          "priority": "high"
+        }
+      ],
+      "priority": 10,
+      "schedule": {
+        "enabled": false
+      },
+      "ab_test": {
+        "enabled": true,
+        "variant_a": {
+          "discount_percent": 20
+        },
+        "variant_b": {
+          "discount_percent": 30
+        }
+      }
+    },
+    {
+      "id": "rule_high_intent_upsell",
+      "name": "High Intent Users - Upsell Offer",
+      "enabled": true,
+      "trigger": "high_intent",
+      "conditions": {
+        "revisit_min": 3,
+        "prediction_max": 0,
+        "segments": ["active"]
+      },
+      "actions": [
+        {
+          "type": "apply_discount",
+          "discount_percent": 15,
+          "max_uses": 300,
+          "valid_days": 2
+        },
+        {
+          "type": "send_email",
+          "template": "upsell_offer",
+          "subject": "🎁 Ưu đãi độc quyền cho bạn",
+          "priority": "medium"
+        }
+      ],
+      "priority": 8,
+      "schedule": {
+        "enabled": false
+      }
+    },
+    {
+      "id": "rule_new_user_welcome",
+      "name": "New Users - Welcome Discount",
+      "enabled": true,
+      "trigger": "new_user",
+      "conditions": {
+        "user_age_days_max": 7,
+        "segments": ["new"]
+      },
+      "actions": [
+        {
+          "type": "apply_discount",
+          "discount_percent": 10,
+          "max_uses": 1000,
+          "valid_days": 30
+        },
+        {
+          "type": "send_email",
+          "template": "welcome",
+          "subject": "👋 Chào mừng! Giảm 10% ngay",
+          "priority": "high"
+        }
+      ],
+      "priority": 6,
+      "schedule": {
+        "enabled": false
+      }
+    },
+    {
+      "id": "rule_churn_risk_retention",
+      "name": "Churn Risk - Retention Offer",
+      "enabled": true,
+      "trigger": "churn_risk",
+      "conditions": {
+        "days_since_purchase_min": 90,
+        "segments": ["at_risk"]
+      },
+      "actions": [
+        {
+          "type": "apply_discount",
+          "discount_percent": 25,
+          "max_uses": 200,
+          "valid_days": 7
+        },
+        {
+          "type": "send_email",
+          "template": "churn_retention",
+          "subject": "📢 Chúng tôi nhớ bạn! Giảm 25%",
+          "priority": "urgent"
+        },
+        {
+          "type": "send_push",
+          "message": "Bạn bị bỏ quên? Giảm 25% chờ bạn!"
+        }
+      ],
+      "priority": 9,
+      "schedule": {
+        "enabled": false
+      }
+    },
+    {
+      "id": "rule_low_stock_urgency",
+      "name": "Low Stock - Create Urgency",
+      "enabled": true,
+      "trigger": "low_stock",
+      "conditions": {
+        "stock_percent_max": 0.2
+      },
+      "actions": [
+        {
+          "type": "send_push",
+          "message": "⏰ Sắp hết hàng! Còn chút nữa thôi!",
+          "priority": "urgent"
+        },
+        {
+          "type": "add_to_retargeting",
+          "segment": "scarcity_urgency",
+          "campaign": "last_chance"
+        }
+      ],
+      "priority": 7,
+      "schedule": {
+        "enabled": false
+      }
+    },
+    {
+      "id": "rule_low_conversion_incentive",
+      "name": "Low Conversion Prediction - Incentive",
+      "enabled": true,
+      "trigger": "low_conversion",
+      "conditions": {
+        "prediction_max": -1,
+        "cart_count_min": 1,
+        "segments": ["active", "at_risk"]
+      },
+      "actions": [
+        {
+          "type": "apply_discount",
+          "discount_percent": 20,
+          "max_uses": 400,
+          "valid_days": 1
+        },
+        {
+          "type": "send_email",
+          "template": "last_chance",
+          "subject": "⚡ Ưu đãi 24h - Hãy nhanh tay!",
+          "priority": "urgent"
+        }
+      ],
+      "priority": 5,
+      "schedule": {
+        "enabled": false
+      }
+    },
+    {
+      "id": "rule_seasonal_campaign",
+      "name": "Seasonal Campaign - Holidays",
+      "enabled": false,
+      "trigger": "seasonal",
+      "conditions": {
+        "segments": ["active", "vip"]
+      },
+      "actions": [
+        {
+          "type": "apply_discount",
+          "discount_percent": 40,
+          "max_uses": 2000,
+          "valid_days": 5
+        },
+        {
+          "type": "send_email",
+          "template": "seasonal",
+          "subject": "🎄 Khuyến mãi mùa lễ hội - Giảm tới 40%!",
+          "priority": "high"
+        },
+        {
+          "type": "send_push",
+          "message": "🎄 Lễ hội đã tới! Giảm tới 40% các sản phẩm yêu thích"
+        }
+      ],
+      "priority": 4,
+      "schedule": {
+        "enabled": true,
+        "days": ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"],
+        "start_hour": 9,
+        "end_hour": 23
+      }
+    },
+    {
+      "id": "rule_flash_sale",
+      "name": "Flash Sale - Hourly",
+      "enabled": false,
+      "trigger": "price_drop",
+      "conditions": {
+        "segments": ["active"]
+      },
+      "actions": [
+        {
+          "type": "send_push",
+          "message": "⚡ Flash Sale! Giảm 50% chỉ trong 1 giờ!",
+          "priority": "urgent"
+        },
+        {
+          "type": "add_to_retargeting",
+          "segment": "flash_sale_participants",
+          "campaign": "flash_sale"
+        }
+      ],
+      "priority": 3,
+      "schedule": {
+        "enabled": true,
+        "days": ["saturday", "sunday"],
+        "start_hour": 12,
+        "end_hour": 22
+      }
+    },
+    {
+      "id": "rule_vip_exclusive",
+      "name": "VIP Exclusive - Premium Offer",
+      "enabled": true,
+      "trigger": "high_value",
+      "conditions": {
+        "segments": ["vip"],
+        "total_spent_min": 5000000
+      },
+      "actions": [
+        {
+          "type": "apply_discount",
+          "discount_percent": 35,
+          "max_uses": 50,
+          "valid_days": 30
+        },
+        {
+          "type": "send_email",
+          "template": "vip_exclusive",
+          "subject": "👑 Ưu đãi VIP - Giảm 35% cho thành viên Premium",
+          "priority": "high"
+        }
+      ],
+      "priority": 2,
+      "schedule": {
+        "enabled": false
+      }
+    },
+    {
+      "id": "rule_product_restock",
+      "name": "Product Restock - Notify Interested",
+      "enabled": true,
+      "trigger": "product_viewed",
+      "conditions": {
+        "product_out_of_stock": true,
+        "segments": ["active"]
+      },
+      "actions": [
+        {
+          "type": "send_email",
+          "template": "back_in_stock",
+          "subject": "📦 Sản phẩm yêu thích của bạn đã có hàng!",
+          "priority": "medium"
+        },
+        {
+          "type": "send_push",
+          "message": "📦 Sản phẩm đã hết hàng quay lại kho!"
+        }
+      ],
+      "priority": 1,
+      "schedule": {
+        "enabled": false
+      }
+    }
+  ],
+  "metadata": {
+    "version": "1.0",
+    "created_at": "2025-01-20T00:00:00Z",
+    "last_updated": "2025-01-20T00:00:00Z",
+    "description": "Marketing automation rules for e-commerce platform"
+  }
+}
