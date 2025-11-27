@@ -34,6 +34,9 @@ REDIS_PORT = int(os.getenv("REDIS_PORT", 6379))
 MONGO_URI = os.getenv("MONGO_URI", "mongodb://admin:adminpassword@mongodb:27017/")
 DB_NAME = "ecommerce_db"
 
+# === CẤU HÌNH TIỀN TỆ ===
+RUPEE_TO_VND = 295.12  # Tỷ giá chuyển đổi
+
 # Email Configuration
 SMTP_SERVER = os.getenv("SMTP_SERVER", "smtp.gmail.com")
 SMTP_PORT = int(os.getenv("SMTP_PORT", 587))
@@ -270,7 +273,7 @@ class RecommendationEngine:
                 </td>
                 <td style="padding: 10px; vertical-align: middle; text-align: right;">
                     <p style="margin: 0; color: #FF4B4B; font-weight: bold; font-size: 16px;">
-                        {rec['price']:,.0f}đ
+                        {rec['price']:,.0f} VND
                     </p>
                 </td>
             </tr>

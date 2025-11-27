@@ -20,7 +20,10 @@ warnings.filterwarnings('ignore', category=FutureWarning, module='plotly')
 REDIS_HOST = os.getenv("REDIS_HOST", "localhost")
 REDIS_PORT = 6379
 # Địa chỉ API AI (Dùng localhost vì chạy streamlit từ máy host)
-AI_SERVICE_URL = "http://localhost:8000" 
+AI_SERVICE_URL = "http://localhost:8000"
+
+# === CẤU HÌNH TIỀN TỆ ===
+RUPEE_TO_VND = 295.12  # Tỷ giá chuyển đổi 
 
 # Cấu hình trang (Phải đặt đầu tiên)
 st.set_page_config(
@@ -993,10 +996,10 @@ while True:
         total_rev, aov, trans_count, df_hourly, df_top_rev = load_revenue_data()
         
         # ===== UPDATE METRICS =====
-        rev_metric1.metric("💰 Total Revenue", f"{total_rev:,.0f}đ")
-        rev_metric2.metric("📊 AOV", f"{aov:,.0f}đ")
+        rev_metric1.metric("💰 Total Revenue", f"{total_rev:,.0f} VND")
+        rev_metric2.metric("📊 AOV", f"{aov:,.0f} VND")
         rev_metric3.metric("🛒 Transactions", trans_count)
-        rev_metric4.metric("⏱️ Avg Revenue/5min", f"{(total_rev / max((df_hourly.shape[0] if not df_hourly.empty else 1), 1)):,.0f}đ")
+        rev_metric4.metric("⏱️ Avg Revenue/5min", f"{(total_rev / max((df_hourly.shape[0] if not df_hourly.empty else 1), 1)):,.0f} VND")
         
         # ===== REVENUE TIMELINE CHART =====
         with rev_timeline_spot:
@@ -1120,8 +1123,8 @@ while True:
                     "Tỷ Lệ Bán/Phút"
                 ],
                 "Giá Trị": [
-                    f"{total_rev:,.0f}đ",
-                    f"{aov:,.0f}đ",
+                    f"{total_rev:,.0f} VND",
+                    f"{aov:,.0f} VND",
                     f"{trans_count}",
                     f"{time_span_minutes:.0f} phút" if time_span_minutes < 120 else f"{time_span_hours:.1f} giờ",
                     f"{trans_count / max(time_span_minutes, 1):.2f} giao dịch/phút" if time_span_minutes > 0 else "N/A"

@@ -22,9 +22,18 @@ logger = logging.getLogger(__name__)
 MONGO_URI = "mongodb://admin:adminpassword@localhost:27017/"
 DB_NAME = "ecommerce_db"
 
+# === CẤU HÌNH TIỀN TỆ ===
+RUPEE_TO_VND = 295.12  # Tỷ giá chuyển đổi
+
 def get_current_time():
     """Lấy timestamp hiện tại (UTC ISO format)"""
     return datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+
+def rupee_to_vnd(rupee_amount):
+    """Convert Rupee to VND"""
+    if not rupee_amount or rupee_amount == 0:
+        return 0
+    return round(rupee_amount * RUPEE_TO_VND, 0)
 
 def connect_mongo():
     """Kết nối MongoDB"""
@@ -105,24 +114,30 @@ def import_products_from_csv(csv_file, collection_name="products", clear_existin
     
     for idx, row in df.iterrows():
         try:
-            # Chuẩn hóa giá
-            actual_price = 0
-            discounted_price = 0
+            # Chuẩn hóa giá (Convert Rupee → VND)
+            actual_price_rupee = 0
+            discounted_price_rupee = 0
             discount_percentage = 0
             
-            # Thử parse actual_price
+            # Thử parse actual_price từ Rupee
             if pd.notna(row.get('actual_price')):
                 try:
-                    actual_price = float(str(row['actual_price']).replace(',', '').replace('₹', '').strip())
+                    actual_price_rupee = float(str(row['actual_price']).replace(',', '').replace('₹', '').strip())
                 except:
-                    actual_price = 0
+                    actual_price_rupee = 0
             
-            # Thử parse discounted_price
+            # Convert Rupee → VND
+            actual_price = rupee_to_vnd(actual_price_rupee)
+            
+            # Thử parse discounted_price từ Rupee
             if pd.notna(row.get('discounted_price')):
                 try:
-                    discounted_price = float(str(row['discounted_price']).replace(',', '').replace('₹', '').strip())
+                    discounted_price_rupee = float(str(row['discounted_price']).replace(',', '').replace('₹', '').strip())
                 except:
-                    discounted_price = actual_price
+                    discounted_price_rupee = actual_price_rupee
+            
+            # Convert Rupee → VND
+            discounted_price = rupee_to_vnd(discounted_price_rupee)
             
             # Thử parse discount_percent
             if pd.notna(row.get('discount_percent')):
@@ -151,11 +166,14 @@ def import_products_from_csv(csv_file, collection_name="products", clear_existin
                 "product_name": str(row['product_name']).strip(),
                 "category": str(row['category']).strip() if pd.notna(row.get('category')) else "Other",
                 
-                # Pricing
+                # Pricing (đã convert sang VND)
                 "pricing": {
-                    "actual_price": actual_price,
-                    "discounted_price": discounted_price,
-                    "discount_percentage": discount_percentage
+                    "actual_price_vnd": actual_price,
+                    "discounted_price_vnd": discounted_price,
+                    "discount_percentage": discount_percentage,
+                    "actual_price_rupee": actual_price_rupee,
+                    "discounted_price_rupee": discounted_price_rupee,
+                    "exchange_rate": RUPEE_TO_VND
                 },
                 
                 # Rating

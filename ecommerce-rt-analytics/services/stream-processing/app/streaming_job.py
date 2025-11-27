@@ -18,6 +18,9 @@ MONGO_URI = os.getenv("MONGO_URI", "mongodb://admin:adminpassword@mongodb:27017/
 AI_API_URL = "http://ai-service:8000/predict"
 TOPIC = "clickstream"
 
+# === CẤU HÌNH TIỀN TỆ ===
+RUPEE_TO_VND = 295.12  # Tỷ giá chuyển đổi
+
 MINIO_ENDPOINT = "http://minio:9000"
 ACCESS_KEY = "minioadmin"
 SECRET_KEY = "minioadmin"
@@ -241,12 +244,13 @@ def process_batch(df, epoch_id):
         if purchase_events:
             r.incrby("total_transactions", len(purchase_events))
             
-            # Tính tổng doanh thu - Convert string to float
-            total_rev = sum([
+            # Tính tổng doanh thu (Convert Rupee → VND)
+            total_rev_rupee = sum([
                 float(e["properties"].get("total_amount", 0)) 
                 for e in purchase_events
             ])
-            r.incrby("total_revenue", int(total_rev))
+            total_rev_vnd = int(total_rev_rupee * RUPEE_TO_VND)
+            r.incrby("total_revenue", total_rev_vnd)
 
     # 📊 CẬP NHẬT MONGODB - Batch write thay vì update từng cái (OPTIMIZE)
     # TÍnh tổng tiền chi tiêu từ purchase events
